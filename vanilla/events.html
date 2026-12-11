@@ -329,7 +329,12 @@
       p.classList.add("active");
       activeCategory = p.dataset.filter;
       render();
-      if (activeCategory !== "all") history.replaceState(null,"",`events.html#categories?filter=${activeCategory}`);
+      // keep the filter in the query string (?filter=…) so it survives reload — read below from location.search
+      const u = new URL(location.href);
+      if (activeCategory === "all") u.searchParams.delete("filter");
+      else u.searchParams.set("filter", activeCategory);
+      u.hash = "";
+      history.replaceState(null, "", u);
     }));
     clearFilters.addEventListener("click", ()=>{
       activeCategory="all"; searchQuery=""; sortBy="date-asc"; whenBy="all"; priceBy="all";
@@ -356,10 +361,6 @@
     if (qSearch) { searchInput.value=qSearch; searchQuery=qSearch; }
 
     render();
-
-    if (location.hash.includes("categories")) {
-      setTimeout(()=> document.getElementById("categories")?.scrollIntoView({behavior:"smooth"}), 100);
-    }
   </script>
 </body>
 </html>

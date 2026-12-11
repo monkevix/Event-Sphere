@@ -272,7 +272,7 @@
     if (mine.status === "registered") {
       const next = regs.filter((r) => r.eventId === eventId && r.status === "waitlist").sort((a, b) => a.ts - b.ts)[0];
       const ev = getEvent(eventId);
-      if (next && ev && seatsLeft(ev) >= 0) {
+      if (next && ev && seatsLeft(ev) > 0) {
         next.status = "registered";
         promoted = next;
         notify(next.userId, "Good news! A seat opened up — you're now registered for " + ev.title + ".", "promo-" + next.id, "ticket.html?id=" + next.ticketId);

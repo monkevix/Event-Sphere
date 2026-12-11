@@ -260,8 +260,8 @@
       if (tab === "events") {
         q("#addEvent").addEventListener("click", () => eventForm(null));
         q("#restore").addEventListener("click", () => ES.modal(`<button class="es-modal-x" data-close>✕</button><h3>Restore default events?</h3><p class="es-modal-sub">This removes events you added, undoes edits and brings back deleted ones. Registrations are kept.</p><div class="es-modal-actions"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="yesRestore">Restore</button></div>`, (b) => b.querySelector("#yesRestore").addEventListener("click", () => { ES.admin.restoreDefaults(); ES.closeModal(); window.showToast("Defaults restored."); draw(); })));
-        root.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => eventForm(ES.getEvent(b.dataset.edit))));
-        root.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { const x = ES.getEvent(b.dataset.del);
+        root.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => { const x = ES.getEvent(b.dataset.edit); if (x) eventForm(x); }));
+        root.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { const x = ES.getEvent(b.dataset.del); if (!x) return;
           ES.modal(`<button class="es-modal-x" data-close>✕</button><h3>Delete “${e(x.title)}”?</h3><p class="es-modal-sub">It will disappear from the site${ES.admin.isBuiltIn(x.id) ? " (you can bring it back with “Restore default events”)" : ""}.</p><div class="es-modal-actions"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="yesDel">Delete</button></div>`,
             (m) => m.querySelector("#yesDel").addEventListener("click", () => { ES.admin.deleteEvent(x.id); ES.closeModal(); window.showToast("Event deleted."); draw(); })); }));
       }

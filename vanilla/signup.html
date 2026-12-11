@@ -193,7 +193,7 @@
         const result = await registerUser({ name, email, password });
         showToast("Account created! Redirecting...");
         await wait(700);
-        window.location.href = (function(){var n=new URLSearchParams(location.search).get("next");return n&&/^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(n)?n:"index.html";})();
+        window.location.href = (function(){var n=new URLSearchParams(location.search).get("next");try{n=n?decodeURIComponent(n):n;}catch(e){}return n&&/^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(n)?n:"index.html";})();
       } catch (err) {
         showError(err.message);
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origLabel; }

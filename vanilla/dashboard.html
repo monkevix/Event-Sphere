@@ -206,9 +206,9 @@
       ES.tick();
       ES.markNotifsSeen();
 
-      dash.querySelectorAll("[data-cancel]").forEach(b => b.addEventListener("click", () => ES.cancelWithConfirm(ES.getEvent(b.dataset.cancel), render)));
+      dash.querySelectorAll("[data-cancel]").forEach(b => b.addEventListener("click", () => { const ev = ES.getEvent(b.dataset.cancel); if (ev) ES.cancelWithConfirm(ev, render); else render(); }));
       dash.querySelectorAll("[data-unsave]").forEach(b => b.addEventListener("click", () => { ES.toggleSaved(b.dataset.unsave); render(); }));
-      dash.querySelectorAll("[data-ics]").forEach(b => b.addEventListener("click", () => ES.downloadIcs([ES.getEvent(b.dataset.ics)], b.dataset.ics + ".ics")));
+      dash.querySelectorAll("[data-ics]").forEach(b => b.addEventListener("click", () => { const ev = ES.getEvent(b.dataset.ics); if (ev) ES.downloadIcs([ev], b.dataset.ics + ".ics"); }));
       const all = document.getElementById("icsAll");
       if (all) all.addEventListener("click", () => ES.downloadIcs(upcoming.map(x => x.ev), "my-eventsphere-events.ics"));
       const cn = document.getElementById("clearNotifs");

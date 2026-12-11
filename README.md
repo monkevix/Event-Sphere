@@ -1,6 +1,79 @@
-# EventSphere — College Event Management Portal
+# EventSphere — College Event Management Portal (React)
 
 > **Campus Events, Simplified** — a dark-themed, mobile-first front-end for discovering, viewing and registering for events at **Chitkara University, Punjab**. Built as a Front-End Engineering (FEE) academic project — **view + register only**, no user-generated event creation.
+
+## 0. React version (this is the main app now)
+
+The project has been converted to **React 18 + Vite**. The original vanilla HTML/CSS/JS site is preserved in [`vanilla/`](vanilla/) (open `vanilla/loading.html` to see it).
+
+### Run it
+
+```bash
+npm install     # once
+npm run dev     # → http://localhost:5173
+npm run build   # production build → dist/
+npm run preview # serve the production build
+```
+
+### Structure
+
+```
+├── index.html               # Vite entry (React root)
+├── package.json / vite.config.js
+├── public/images/           # event posters (served at /images/*)
+└── src/
+    ├── main.jsx             # createRoot + imports styles
+    ├── App.jsx              # lightweight router (home/events/categories/about/contact/signin/signup/calendar/dashboard/event/ticket/certificate/admin), Promise.all data loading, theme, auth session
+    ├── styles.css           # original EventSphere design system (includes all es-* v2 styles)
+    ├── app.css              # React-only additions (hero slider, skeletons, countdown cells, tone-* category colours)
+    ├── data/
+    │   ├── events.js        # RAW_EVENTS / EVENTS (12 events, dates shifted at load so there are always past + upcoming), CATEGORIES, CATEGORY_TONES, CATEGORY_COLORS
+    │   └── images.js        # HERO_SLIDES array (hero slider)
+    ├── lib/
+    │   └── qrcode.js        # Arase QR lib as ES module (used by ticket + certificate)
+    ├── services/
+    │   ├── api.js           # Promise-based fake API (fetchEvents from the store, fetchStats, subscribeNewsletter; re-exports store registration helpers)
+    │   ├── auth.js          # Promise-based demo auth (registerUser/loginUser/logoutUser, localStorage users + session)
+    │   └── store.js         # ES-module port of vanilla store.js: record-based registrations + waitlist, seats, saved, reviews, notifications, badges/points, admin (overrides/custom/hidden events, passcode), CSV + .ics/Google-Calendar export, pub/sub (subscribe/emit)
+    └── components/
+        ├── Header.jsx  Footer.jsx  Hero.jsx  CountdownBanner.jsx
+        ├── EventsSection.jsx  EventCard.jsx  Sections.jsx (home sections)
+        ├── CategoriesPage.jsx  AboutPage.jsx  ContactPage.jsx  SignInPage.jsx  SignUpPage.jsx
+        ├── EventDetailsPage.jsx  DashboardPage.jsx  TicketPage.jsx  CertificatePage.jsx  CalendarPage.jsx  AdminPage.jsx
+        ├── RegistrationModal.jsx  Modal.jsx  Captcha.jsx  QrCode.jsx
+        ├── Newsletter.jsx  Toast.jsx  Icon.jsx
+```
+
+### v2 features (ported from `vanilla/`) — where to find them
+
+| Feature | Where |
+|---|---|
+| Event details view (schedule/rules, seat meter, share, reviews, related) | `EventDetailsPage.jsx` — open via any card's **Details** button; shareable as `#event/<id>` |
+| My Dashboard (tickets, waitlist, past events, saved, badges, points, notifications, recommendations) | `DashboardPage.jsx` — nav user chip or footer **My Dashboard** |
+| QR e-ticket (SVG QR, PNG download, print/PDF) | `TicketPage.jsx` — `#ticket/<code>` |
+| Certificate after check-in (print/PDF + PNG) | `CertificatePage.jsx` — `#cert/<code>` |
+| Month + agenda calendar, category filter, my-events toggle, Google Calendar + .ics | `CalendarPage.jsx` |
+| Admin panel (passcode `admin123`, session-only): analytics charts, event CRUD, registrations table + CSV, check-in | `AdminPage.jsx` |
+| Registration flow (clash warning, team form, demo payment, waitlist) | `RegistrationModal.jsx` + `store.js` |
+| Seat limits / "almost full" / waitlist auto-promotion | `store.js` (`capacity`, `seatState`, `cancel`) — badges on every card |
+
+### Required React features — where to find them
+
+| Requirement | Where |
+|---|---|
+| `useState` | `App.jsx` (view, events, stats, loading, toast, theme, user), `Header.jsx` (menu, scrolled), `Hero.jsx` (slide index), `EventsSection.jsx` (query, category, sort, when, price), `EventCard.jsx` (joined state), `CategoriesPage`/`AboutPage`/`ContactPage`/`SignInPage`/`SignUpPage.jsx`, `Captcha.jsx`, `Newsletter.jsx`, `CountdownBanner.jsx` (time left) |
+| `useRef` | `Header.jsx` (menu/toggle DOM nodes for outside-click + focus), `EventsSection.jsx` (search input focus, grid scroll target), `Hero.jsx` (auto-advance interval), `App.jsx` (toast timer), `Newsletter.jsx` (email input), `SignUpPage.jsx` (captcha API via `useImperativeHandle`) |
+| `useEffect` | `App.jsx` (load data via `Promise.all`, apply theme, scroll-to-top on view change), `Header.jsx` (scroll listener, Escape/outside-click), `Hero.jsx` (slide interval + cleanup), `CountdownBanner.jsx` (1s countdown tick), `EventsSection.jsx` (deep-link scroll), `Newsletter.jsx` n/a — submit uses async/await |
+| Images through an array | `src/data/images.js` — `HERO_SLIDES` is mapped with `.map()` in `Hero.jsx`; event posters map over the `EVENTS` array in `App.jsx` / `EventsSection.jsx` via `EventCard.jsx` |
+| Promises | `src/services/api.js` — `fetchEvents()`, `fetchStats()`, `fetchHomeData()` (= `Promise.all`), `subscribeNewsletter()`, `registerForEvent()` all return Promises; `src/services/auth.js` — `registerUser()` / `loginUser()` return Promises too; consumed with `await`/`.then()` inside `useEffect` (App) and event handlers (EventCard, Newsletter, SignInPage, SignUpPage) |
+| Routing | `App.jsx` keeps a `view` state (`home | events | categories | about | contact | signin | signup`) — Header/Footer call `onNavigate(view, hash?)`; event-id hashes deep-link to the events view and scroll to the card |
+| Auth (localStorage demo) | `src/services/auth.js` — keys `eventsphere_users` / `eventsphere_session` (same as vanilla), demo accounts `student@eventsphere.demo` / `team@eventsphere.demo` (password `demo123`); Header shows a user chip + Logout when signed in; `EventCard` registration requires login and persists to `eventsphere_registrations` |
+
+---
+
+## Legacy vanilla version docs (kept for reference — files now under `vanilla/`)
+
+> ~~Original vanilla build~~ — see below; all paths are relative to `vanilla/`.
 
 ---
 

@@ -889,7 +889,7 @@ html.light-mode .theme-toggle .tt-moon {
   margin-bottom: 12px;
 }
 
-/* Pills (event category tags) */
+/* Pills (event category tags) — colours come from the per-category tone vars */
 .pill {
   display: inline-block;
   align-self: flex-start;
@@ -897,13 +897,17 @@ html.light-mode .theme-toggle .tt-moon {
   border-radius: var(--radius-full);
   font-size: 0.75rem;
   font-weight: 600;
+  color: var(--cat, var(--color-text-secondary));
+  background: var(--cat-soft, var(--color-surface-strong));
 }
 
-.pill-tech { background: rgba(47, 92, 255, 0.1); color: var(--color-primary); }
-.pill-cultural { background: rgba(139, 92, 246, 0.1); color: var(--color-accent-purple); }
-.pill-sports { background: rgba(52, 211, 153, 0.12); color: var(--color-success); }
-.pill-workshop { background: rgba(245, 158, 11, 0.12); color: var(--color-accent); }
-.pill-competition { background: rgba(251, 113, 133, 0.1); color: var(--color-danger); }
+/* Per-category tones (same hues as the event pills). Add .tone-* (or .pill-*)
+   to any category element — tile, card, filter pill — to colour it. */
+.pill-tech, .tone-tech { --cat: var(--color-primary); --cat-soft: rgba(47, 92, 255, 0.1); }
+.pill-cultural, .tone-cultural { --cat: var(--color-accent-purple); --cat-soft: rgba(139, 92, 246, 0.1); }
+.pill-sports, .tone-sports { --cat: var(--color-success); --cat-soft: rgba(52, 211, 153, 0.12); }
+.pill-workshop, .tone-workshop { --cat: var(--color-accent); --cat-soft: rgba(245, 158, 11, 0.12); }
+.pill-competition, .tone-competition { --cat: var(--color-danger); --cat-soft: rgba(251, 113, 133, 0.1); }
 
 /* =========================================================
    FEATURE CARDS
@@ -1024,14 +1028,15 @@ html.light-mode .theme-toggle .tt-moon {
 
 .category-card:hover {
   transform: translateY(-5px) scale(1.02);
-  border-color: var(--color-accent);
-  background: linear-gradient(135deg, var(--color-surface) 0%, rgba(245,158,11,0.06) 100%);
-  box-shadow: 0 14px 36px rgba(0,0,0,0.32), 0 0 0 1px rgba(245,158,11,0.15);
+  border-color: var(--cat, var(--color-accent));
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--cat-soft, rgba(245,158,11,0.06)) 100%);
+  box-shadow: 0 14px 36px rgba(0,0,0,0.32), 0 0 0 1px var(--cat-soft, rgba(245,158,11,0.15));
   isolation: isolate;
 }
 
 .category-icon {
   font-size: 1.75rem;
+  color: var(--cat, var(--color-text));
 }
 
 .category-name {
@@ -1071,8 +1076,9 @@ html.light-mode .theme-toggle .tt-moon {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-surface-strong);
-  border: 1px solid var(--color-border);
+  color: var(--cat, var(--color-text));
+  background: var(--cat-soft, var(--color-surface-strong));
+  border: 1px solid var(--cat-soft, var(--color-border));
   border-radius: 14px;
   flex-shrink: 0;
 }
@@ -1106,15 +1112,15 @@ html.light-mode .theme-toggle .tt-moon {
   gap: 6px;
   padding: 6px 10px;
   border-radius: var(--radius-full);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background: var(--cat-soft, var(--color-accent-soft));
+  color: var(--cat, var(--color-accent));
   font-size: 0.78rem;
   font-weight: 700;
 }
 .category-cta {
   margin-left: auto;
   font-size: 0.82rem;
-  color: var(--color-accent);
+  color: var(--cat, var(--color-accent));
   font-weight: 700;
   display: inline-flex;
   gap: 6px;
@@ -1810,9 +1816,10 @@ html.light-mode .theme-toggle .tt-moon {
   border-radius: 2px;
   transition: transform 0.25s var(--transition-ease), opacity 0.2s;
 }
-.nav-menu.open ~ .nav-toggle .nav-toggle-bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.nav-menu.open ~ .nav-toggle .nav-toggle-bar:nth-child(2) { opacity: 0; }
-.nav-menu.open ~ .nav-toggle .nav-toggle-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+/* The toggle also gets an .open class from JS (robust regardless of DOM order) */
+.nav-toggle.open .nav-toggle-bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open .nav-toggle-bar:nth-child(2) { opacity: 0; }
+.nav-toggle.open .nav-toggle-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* =========================================================
    PAGE HERO (events, about, contact)
@@ -1911,15 +1918,16 @@ html.light-mode .theme-toggle .tt-moon {
   transition: all var(--transition-base);
 }
 .filter-pill:hover {
-  border-color: var(--color-border-hover);
-  color: var(--color-text);
+  border-color: var(--cat, var(--color-border-hover));
+  color: var(--cat, var(--color-text));
   transform: translateY(-1px);
 }
+/* Toned pills (categories) use their own colour; the "All" pill falls back to amber */
 .filter-pill.active {
-  background: var(--color-gradient-amber);
-  color: var(--color-on-accent);
-  border-color: transparent;
-  box-shadow: 0 4px 16px rgba(245,158,11,0.25);
+  background: var(--cat-soft, var(--color-gradient-amber));
+  color: var(--cat, var(--color-on-accent));
+  border-color: var(--cat, transparent);
+  box-shadow: 0 4px 16px var(--cat-soft, rgba(245,158,11,0.25));
 }
 .pill-count {
   opacity: 0.8;
